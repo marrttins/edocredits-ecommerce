@@ -1,0 +1,65 @@
+# Meta / Editor
+.meta/
+.vscode/
+.idea/
+.github/
+.phpintel/
+*.sublime-project
+.DS_Store
+Thumbs.db
+
+# Environment & Backups
+.env
+.env.backup
+.env.production
+fleetcart-4.5.2/
+fleetcart-4.5.2.zip
+*.zip
+*.tar.gz
+*.bak
+
+# Dependencies
+node_modules/
+vendor/
+
+# Storage / Cache
+/storage/*.key
+/storage/app/*
+!/storage/app/.gitignore
+!/storage/app/public/
+/storage/app/public/*
+!/storage/app/public/.gitignore
+/storage/debugbar/
+/storage/dotenv-editor/
+/storage/framework/cache/*
+!/storage/framework/cache/.gitignore
+/storage/framework/sessions/*
+!/storage/framework/sessions/.gitignore
+/storage/framework/testing/*
+!/storage/framework/testing/.gitignore
+/storage/framework/views/*
+!/storage/framework/views/.gitignore
+/storage/logs/*
+!/storage/logs/.gitignore
+
+# Public Assets
+/public/storage
+public/pwa/
+modules/*/Resources/assets/public/fonts/*
+
+# Logs
+modules/*/yarn-error.log
+npm-debug.log
+yarn-error.log
+*.log
+
+# Build files & Others
+*.map
+public/hot
+public/sitemaps/*
+public/sitemap.xml
+.php-cs-fixer.cache
+.phpunit.result.cache
+yarn.lock
+modules/*/yarn.lock
+vite.config.js.*

@@ -1,0 +1,1 @@
+import{P as i}from"./ProductMixin-ida0SLxQ-v4.5.2.js";import"./ProductRating-5BZzLrmU-v4.5.2.js";Alpine.data("ProductCard",t=>({...i(t),get inWishlist(){return this.$store.state.inWishlist(this.product.id)},get inCompareList(){return this.$store.state.inCompareList(this.product.id)}}));

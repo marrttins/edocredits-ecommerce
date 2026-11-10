@@ -1,0 +1,1 @@
+import{V as e}from"./vue-DxKDs-rN-v4.5.2.js";import{V as r}from"./vue-toast-notification-DGkJIUx9-v4.5.2.js";e.use(r);function i(o,t={}){e.$toast.open({message:o,type:t.type||"default",duration:5e3,dismissible:!0,position:"bottom-right",pauseOnHover:!0,...t})}export{i as t};
