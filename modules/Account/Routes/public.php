@@ -5,8 +5,8 @@ use Illuminate\Support\Facades\Route;
 Route::middleware('auth')->group(function () {
     Route::get('account', 'AccountDashboardController@index')->name('account.dashboard.index');
 
-    Route::post('account/credit-check/initiate', 'CreditCheckController@initiate')->name('account.credit_check.initiate');
-    Route::post('account/credit-check/verify', 'CreditCheckController@verify')->name('account.credit_check.verify');
+    Route::match(['get', 'post'], 'account/credit-check/initiate', 'CreditCheckController@initiate')->name('account.credit_check.initiate');
+    Route::match(['get', 'post'], 'account/credit-check/verify', 'CreditCheckController@verify')->name('account.credit_check.verify');
 
     Route::get('account/profile', 'AccountProfileController@edit')->name('account.profile.edit');
     Route::put('account/profile', 'AccountProfileController@update')->name('account.profile.update');

@@ -119,70 +119,115 @@
                 btn.innerHTML = '<i class="las la-spinner la-spin" style="font-size: 16px;"></i> Initiating Credit Direct...';
             }
 
-            axios.post('{{ route("account.credit_check.initiate") }}')
-                .then(function(res) {
-                    var data = res.data;
-                    var config = {
-                        publicKey: data.publicKey,
-                        signature: data.signature,
-                        transaction: data.transaction,
-                        isLive: data.isLive,
-                        onSuccess: function(response) {
-                            console.log("Credit Direct assessment success:", response);
-                            if (btn) {
-                                btn.innerHTML = '<i class="las la-spinner la-spin"></i> Verifying Assessment...';
-                            }
+            if (typeof Connect === 'undefined') {
+                alert("Credit Direct library is not loaded. Please ensure you have an active internet connection and that no ad-blocker is blocking checkout.creditdirect.ng.");
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="las la-shield-alt"></i> Check Credit Score';
+                }
+                return;
+            }
 
-                            // Submit verification to backend
-                            axios.post('{{ route("account.credit_check.verify") }}', {
+            var csrfToken = '{{ csrf_token() }}';
+
+            fetch('{{ route("account.credit_check.initiate") }}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': csrfToken,
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: JSON.stringify({ _token: csrfToken })
+            })
+            .then(function(res) {
+                return res.json().then(function(data) {
+                    return { ok: res.ok, status: res.status, data: data };
+                });
+            })
+            .then(function(result) {
+                if (!result.ok) {
+                    throw new Error((result.data && result.data.message) ? result.data.message : 'Server returned status ' + result.status);
+                }
+
+                var data = result.data;
+                var config = {
+                    publicKey: data.publicKey,
+                    signature: data.signature,
+                    transaction: data.transaction,
+                    isLive: data.isLive,
+                    onSuccess: function(response) {
+                        console.log("Credit Direct assessment success:", response);
+                        if (btn) {
+                            btn.innerHTML = '<i class="las la-spinner la-spin"></i> Verifying Assessment...';
+                        }
+
+                        // Submit verification to backend
+                        fetch('{{ route("account.credit_check.verify") }}', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Accept': 'application/json',
+                                'X-CSRF-TOKEN': csrfToken,
+                                'X-Requested-With': 'XMLHttpRequest'
+                            },
+                            body: JSON.stringify({
+                                _token: csrfToken,
                                 checkoutTransactionId: (response && response.checkoutTransactionId) ? response.checkoutTransactionId : data.transaction.sessionId,
                                 response: response
-                            }).then(function(verifyRes) {
-                                alert(verifyRes.data.message || 'Credit check verified successfully!');
+                            })
+                        })
+                        .then(function(vRes) {
+                            return vRes.json();
+                        })
+                        .then(function(verifyRes) {
+                            alert(verifyRes.message || 'Credit check verified successfully!');
 
-                                // If admin WhatsApp is configured, open WhatsApp in new tab for manual funding/vetting
-                                if (verifyRes.data.whatsapp_url) {
-                                    window.open(verifyRes.data.whatsapp_url, '_blank');
-                                }
+                            // If admin WhatsApp is configured, open WhatsApp in new tab for manual funding/vetting
+                            if (verifyRes.whatsapp_url) {
+                                window.open(verifyRes.whatsapp_url, '_blank');
+                            }
 
-                                // Reload page to show verified checkmark and score
-                                window.location.reload();
-                            }).catch(function(err) {
-                                alert((err.response && err.response.data && err.response.data.message) ? err.response.data.message : 'Error recording verification.');
-                                if (btn) {
-                                    btn.disabled = false;
-                                    btn.innerHTML = '<i class="las la-shield-alt"></i> Check Credit Score';
-                                }
-                            });
-                        },
-                        onClose: function() {
-                            console.log("Credit Direct widget closed.");
+                            // Reload page to show verified checkmark and score
+                            window.location.reload();
+                        })
+                        .catch(function(err) {
+                            console.error("Verification error:", err);
+                            alert(err.message || 'Error recording verification.');
                             if (btn) {
                                 btn.disabled = false;
                                 btn.innerHTML = '<i class="las la-shield-alt"></i> Check Credit Score';
                             }
-                        },
-                        onError: function() {
-                            alert("An error occurred during Credit Direct assessment. Please try again.");
-                            if (btn) {
-                                btn.disabled = false;
-                                btn.innerHTML = '<i class="las la-shield-alt"></i> Check Credit Score';
-                            }
+                        });
+                    },
+                    onClose: function() {
+                        console.log("Credit Direct widget closed.");
+                        if (btn) {
+                            btn.disabled = false;
+                            btn.innerHTML = '<i class="las la-shield-alt"></i> Check Credit Score';
                         }
-                    };
-
-                    var connect = new Connect(config);
-                    connect.setup();
-                    connect.open();
-                })
-                .catch(function(err) {
-                    var msg = (err.response && err.response.data && err.response.data.message) ? err.response.data.message : 'Failed to initiate credit check. Please try again later.';
-                    alert(msg);
-                    if (btn) {
-                        btn.disabled = false;
-                        btn.innerHTML = '<i class="las la-shield-alt"></i> Check Credit Score';
+                    },
+                    onError: function() {
+                        alert("An error occurred during Credit Direct assessment. Please try again.");
+                        if (btn) {
+                            btn.disabled = false;
+                            btn.innerHTML = '<i class="las la-shield-alt"></i> Check Credit Score';
+                        }
                     }
-                });
+                };
+
+                var connect = new Connect(config);
+                connect.setup();
+                connect.open();
+            })
+            .catch(function(err) {
+                console.error("Initiate credit check error:", err);
+                alert(err.message || 'Failed to initiate credit check. Please try again later.');
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="las la-shield-alt"></i> Check Credit Score';
+                }
+            });
         }
     </script>
 @endpush

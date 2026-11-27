@@ -35,7 +35,9 @@ class CreditCheckController
         $amount = 100; // Verification checking amount
         $customerEmail = $user->email;
         $customerPhone = $user->phone ?: '2348000000000';
-        $isLive = (bool) !setting('creditdirect_test_mode');
+        
+        $testMode = setting('creditdirect_test_mode');
+        $isLive = ($testMode === 0 || $testMode === '0');
 
         $signature = CreditDirect::signTransaction($sessionId, $customerEmail, $amount, $privateKey);
 
