@@ -112,6 +112,22 @@
     ></script>
 
     <script>
+        function generateUniqueSessionId(length) {
+            var characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+            var result = '';
+            for (var i = 0; i < length; i++) {
+                result += characters.charAt(Math.floor(Math.random() * characters.length));
+            }
+            return result;
+        }
+
+        function signTransaction(transaction, privateKey) {
+            var key = CryptoJS.enc.Utf8.parse(privateKey);
+            var sm = transaction.sessionId + transaction.customerEmail + transaction.totalAmount;
+            var messageData = CryptoJS.enc.Utf8.parse(sm);
+            return CryptoJS.enc.Hex.stringify(CryptoJS.HmacSHA256(messageData, key));
+        }
+
         function startCreditCheckFlow() {
             var btn = document.getElementById("btn-trigger-credit-check");
             if (btn) {
@@ -151,10 +167,22 @@
                 }
 
                 var data = result.data;
+                var transaction = {
+                    totalAmount: data.totalAmount,
+                    customerEmail: data.customerEmail,
+                    customerPhone: data.customerPhone,
+                    sessionId: generateUniqueSessionId(15),
+                    metaData: JSON.stringify({ type: 'credit_check_verification' }),
+                    products: data.products
+                };
+
+                var freshSignature = signTransaction(transaction, data.privateKey);
+                var checkoutTransactionId = null;
+
                 var config = {
                     publicKey: data.publicKey,
-                    signature: data.signature,
-                    transaction: data.transaction,
+                    signature: freshSignature,
+                    transaction: transaction,
                     isLive: data.isLive,
                     onSuccess: function(response) {
                         console.log("Credit Direct assessment success:", response);
@@ -173,7 +201,7 @@
                             },
                             body: JSON.stringify({
                                 _token: csrfToken,
-                                checkoutTransactionId: (response && response.checkoutTransactionId) ? response.checkoutTransactionId : data.transaction.sessionId,
+                                checkoutTransactionId: (response && response.checkoutTransactionId) || checkoutTransactionId || transaction.sessionId,
                                 response: response
                             })
                         })
@@ -207,7 +235,14 @@
                             btn.innerHTML = '<i class="las la-shield-alt"></i> Check Credit Score';
                         }
                     },
-                    onError: function() {
+                    onPopup: function(response) {
+                        console.log("Credit Direct onPopup:", response);
+                        if (response && response.checkoutTransactionId) {
+                            checkoutTransactionId = response.checkoutTransactionId;
+                        }
+                    },
+                    onError: function(err) {
+                        console.error("Credit Direct onError:", err);
                         alert("An error occurred during Credit Direct assessment. Please try again.");
                         if (btn) {
                             btn.disabled = false;

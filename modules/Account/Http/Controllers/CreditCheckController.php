@@ -37,9 +37,17 @@ class CreditCheckController
         $customerPhone = $user->phone ?: '2348000000000';
         
         $testMode = setting('creditdirect_test_mode');
-        $isLive = ($testMode === 0 || $testMode === '0');
+        $isLive = (bool) !setting('creditdirect_test_mode');
 
         $signature = CreditDirect::signTransaction($sessionId, $customerEmail, $amount, $privateKey);
+
+        $products = [
+            [
+                'productName' => 'Credit Score Verification Check',
+                'productAmount' => $amount,
+                'productId' => 'credit-check-' . $user->id,
+            ],
+        ];
 
         $transaction = [
             'totalAmount' => $amount,
@@ -50,19 +58,19 @@ class CreditCheckController
                 'type' => 'credit_check_verification',
                 'user_id' => $user->id,
             ]),
-            'products' => [
-                [
-                    'productName' => 'Credit Score Verification Check',
-                    'productAmount' => $amount,
-                    'productId' => 'credit-check-' . $user->id,
-                ],
-            ],
+            'products' => $products,
         ];
 
         return response()->json([
             'publicKey' => $publicKey,
+            'privateKey' => $privateKey,
             'signature' => $signature,
+            'sessionId' => $sessionId,
+            'totalAmount' => $amount,
+            'customerEmail' => $customerEmail,
+            'customerPhone' => $customerPhone,
             'isLive' => $isLive,
+            'products' => $products,
             'transaction' => $transaction,
         ]);
     }
