@@ -57,9 +57,15 @@
                     </a>
                 </template>
 
-                <a :href="route('checkout.create')" class="btn btn-primary btn-checkout">
-                    {{ trans('storefront::layouts.checkout') }}
-                </a>
+                @guest
+                    <a href="{{ route('login') }}" class="btn btn-primary btn-checkout">
+                        {{ trans('storefront::layouts.checkout') }}
+                    </a>
+                @else
+                    <a :href="route('checkout.create')" class="btn btn-primary btn-checkout">
+                        {{ trans('storefront::layouts.checkout') }}
+                    </a>
+                @endguest
             </div>
         </div>
     </template>

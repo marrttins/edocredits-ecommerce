@@ -334,19 +334,19 @@
   },
   "fleetcart-4.5.2/FleetCart/modules/Admin/Resources/assets/images/arrow-black.png": {
     "file": "assets/arrow-black-DFZmLAQh-v4.5.2.png",
-    "src": "fleetcart-4.5.2/FleetCart/modules/Storefront/Resources/assets/public/images/arrow-black.png"
+    "src": "modules/Storefront/Resources/assets/public/images/arrow-black.png"
   },
   "fleetcart-4.5.2/FleetCart/modules/Admin/Resources/assets/images/arrow-white.png": {
     "file": "assets/arrow-white-CfI_y3Kw-v4.5.2.png",
-    "src": "modules/Admin/Resources/assets/images/arrow-white.png"
+    "src": "fleetcart-4.5.2/FleetCart/modules/Admin/Resources/assets/images/arrow-white.png"
   },
   "fleetcart-4.5.2/FleetCart/modules/Admin/Resources/assets/images/arrow_right_icon.svg": {
     "file": "assets/arrow_right_icon-x9lBPR64-v4.5.2.svg",
-    "src": "modules/Admin/Resources/assets/images/arrow_right_icon.svg"
+    "src": "fleetcart-4.5.2/FleetCart/modules/Admin/Resources/assets/images/arrow_right_icon.svg"
   },
   "fleetcart-4.5.2/FleetCart/modules/Admin/Resources/assets/images/search-01.png": {
     "file": "assets/search-01-BkhLhJAA-v4.5.2.png",
-    "src": "modules/Admin/Resources/assets/images/search-01.png"
+    "src": "fleetcart-4.5.2/FleetCart/modules/Admin/Resources/assets/images/search-01.png"
   },
   "fleetcart-4.5.2/FleetCart/modules/Admin/Resources/assets/js/app.js": {
     "file": "assets/app-B-gDAu7Z-v4.5.2.js",
@@ -621,15 +621,15 @@
   },
   "fleetcart-4.5.2/FleetCart/modules/Storefront/Resources/assets/public/images/arrow-black.png": {
     "file": "assets/arrow-black-DFZmLAQh-v4.5.2.png",
-    "src": "fleetcart-4.5.2/FleetCart/modules/Storefront/Resources/assets/public/images/arrow-black.png"
+    "src": "modules/Storefront/Resources/assets/public/images/arrow-black.png"
   },
   "fleetcart-4.5.2/FleetCart/modules/Storefront/Resources/assets/public/images/curve-bg-ltr.png": {
     "file": "assets/curve-bg-ltr-DJkM1Jrl-v4.5.2.png",
-    "src": "fleetcart-4.5.2/FleetCart/modules/Storefront/Resources/assets/public/images/curve-bg-ltr.png"
+    "src": "modules/Storefront/Resources/assets/public/images/curve-bg-ltr.png"
   },
   "fleetcart-4.5.2/FleetCart/modules/Storefront/Resources/assets/public/images/curve-bg-rtl.png": {
     "file": "assets/curve-bg-rtl-FAPrfwxq-v4.5.2.png",
-    "src": "fleetcart-4.5.2/FleetCart/modules/Storefront/Resources/assets/public/images/curve-bg-rtl.png"
+    "src": "modules/Storefront/Resources/assets/public/images/curve-bg-rtl.png"
   },
   "fleetcart-4.5.2/FleetCart/modules/Storefront/Resources/assets/public/images/login-page-bg.png": {
     "file": "assets/login-page-bg-C5mjR5sO-v4.5.2.png",
@@ -645,7 +645,7 @@
   },
   "fleetcart-4.5.2/FleetCart/modules/Storefront/Resources/assets/public/images/top-mask.png": {
     "file": "assets/top-mask-BpUofBZ6-v4.5.2.png",
-    "src": "fleetcart-4.5.2/FleetCart/modules/User/Resources/assets/admin/images/top-mask.png"
+    "src": "modules/User/Resources/assets/admin/images/top-mask.png"
   },
   "fleetcart-4.5.2/FleetCart/modules/Storefront/Resources/assets/public/js/app.js": {
     "file": "assets/app-CUcyxAbV-v4.5.2.js",
@@ -959,7 +959,7 @@
   },
   "fleetcart-4.5.2/FleetCart/modules/User/Resources/assets/admin/images/top-mask.png": {
     "file": "assets/top-mask-BpUofBZ6-v4.5.2.png",
-    "src": "fleetcart-4.5.2/FleetCart/modules/User/Resources/assets/admin/images/top-mask.png"
+    "src": "modules/User/Resources/assets/admin/images/top-mask.png"
   },
   "fleetcart-4.5.2/FleetCart/modules/User/Resources/assets/admin/js/auth/main.js": {
     "file": "assets/main-Dwe1_YvI-v4.5.2.js",
@@ -1029,7 +1029,7 @@
   },
   "fleetcart-4.5.2/FleetCart/resources/images/installer-bg.png": {
     "file": "assets/installer-bg-MmihlEQe-v4.5.2.png",
-    "src": "resources/images/installer-bg.png"
+    "src": "fleetcart-4.5.2/FleetCart/resources/images/installer-bg.png"
   },
   "fleetcart-4.5.2/FleetCart/resources/js/install/app.js": {
     "file": "assets/app-Dp5MgsNf-v4.5.2.js",
@@ -1048,19 +1048,19 @@
   },
   "modules/Admin/Resources/assets/images/arrow-black.png": {
     "file": "assets/arrow-black-DFZmLAQh-v4.5.2.png",
-    "src": "fleetcart-4.5.2/FleetCart/modules/Storefront/Resources/assets/public/images/arrow-black.png"
+    "src": "modules/Storefront/Resources/assets/public/images/arrow-black.png"
   },
   "modules/Admin/Resources/assets/images/arrow-white.png": {
     "file": "assets/arrow-white-CfI_y3Kw-v4.5.2.png",
-    "src": "modules/Admin/Resources/assets/images/arrow-white.png"
+    "src": "fleetcart-4.5.2/FleetCart/modules/Admin/Resources/assets/images/arrow-white.png"
   },
   "modules/Admin/Resources/assets/images/arrow_right_icon.svg": {
     "file": "assets/arrow_right_icon-x9lBPR64-v4.5.2.svg",
-    "src": "modules/Admin/Resources/assets/images/arrow_right_icon.svg"
+    "src": "fleetcart-4.5.2/FleetCart/modules/Admin/Resources/assets/images/arrow_right_icon.svg"
   },
   "modules/Admin/Resources/assets/images/search-01.png": {
     "file": "assets/search-01-BkhLhJAA-v4.5.2.png",
-    "src": "modules/Admin/Resources/assets/images/search-01.png"
+    "src": "fleetcart-4.5.2/FleetCart/modules/Admin/Resources/assets/images/search-01.png"
   },
   "modules/Admin/Resources/assets/js/app.js": {
     "file": "assets/app-M6K24VgU-v4.5.2.js",
@@ -1356,15 +1356,15 @@
   },
   "modules/Storefront/Resources/assets/public/images/arrow-black.png": {
     "file": "assets/arrow-black-DFZmLAQh-v4.5.2.png",
-    "src": "fleetcart-4.5.2/FleetCart/modules/Storefront/Resources/assets/public/images/arrow-black.png"
+    "src": "modules/Storefront/Resources/assets/public/images/arrow-black.png"
   },
   "modules/Storefront/Resources/assets/public/images/curve-bg-ltr.png": {
     "file": "assets/curve-bg-ltr-DJkM1Jrl-v4.5.2.png",
-    "src": "fleetcart-4.5.2/FleetCart/modules/Storefront/Resources/assets/public/images/curve-bg-ltr.png"
+    "src": "modules/Storefront/Resources/assets/public/images/curve-bg-ltr.png"
   },
   "modules/Storefront/Resources/assets/public/images/curve-bg-rtl.png": {
     "file": "assets/curve-bg-rtl-FAPrfwxq-v4.5.2.png",
-    "src": "fleetcart-4.5.2/FleetCart/modules/Storefront/Resources/assets/public/images/curve-bg-rtl.png"
+    "src": "modules/Storefront/Resources/assets/public/images/curve-bg-rtl.png"
   },
   "modules/Storefront/Resources/assets/public/images/login-page-bg.png": {
     "file": "assets/login-page-bg-C5mjR5sO-v4.5.2.png",
@@ -1380,7 +1380,7 @@
   },
   "modules/Storefront/Resources/assets/public/images/top-mask.png": {
     "file": "assets/top-mask-BpUofBZ6-v4.5.2.png",
-    "src": "fleetcart-4.5.2/FleetCart/modules/User/Resources/assets/admin/images/top-mask.png"
+    "src": "modules/User/Resources/assets/admin/images/top-mask.png"
   },
   "modules/Storefront/Resources/assets/public/js/app.js": {
     "file": "assets/app-C1CJeckI-v4.5.2.js",
@@ -1704,7 +1704,7 @@
   },
   "modules/User/Resources/assets/admin/images/top-mask.png": {
     "file": "assets/top-mask-BpUofBZ6-v4.5.2.png",
-    "src": "fleetcart-4.5.2/FleetCart/modules/User/Resources/assets/admin/images/top-mask.png"
+    "src": "modules/User/Resources/assets/admin/images/top-mask.png"
   },
   "modules/User/Resources/assets/admin/js/auth/main.js": {
     "file": "assets/main-DzCcYKWR-v4.5.2.js",
@@ -1866,7 +1866,7 @@
   },
   "resources/images/installer-bg.png": {
     "file": "assets/installer-bg-MmihlEQe-v4.5.2.png",
-    "src": "resources/images/installer-bg.png"
+    "src": "fleetcart-4.5.2/FleetCart/resources/images/installer-bg.png"
   },
   "resources/js/install/app.js": {
     "file": "assets/app-6AtvMhb7-v4.5.2.js",

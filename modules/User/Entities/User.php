@@ -34,6 +34,11 @@ class User extends EloquentUser implements AuthenticatableContract
         'last_name',
         'first_name',
         'permissions',
+        'wallet_balance',
+        'credit_score',
+        'is_verified',
+        'credit_verified_at',
+        'credit_verification_data',
     ];
 
     /**
@@ -44,7 +49,55 @@ class User extends EloquentUser implements AuthenticatableContract
     protected $casts = [
         'permissions' => 'json',
         'last_login' => 'datetime',
+        'is_verified' => 'boolean',
+        'credit_verified_at' => 'datetime',
+        'credit_verification_data' => 'array',
+        'wallet_balance' => 'decimal:4',
     ];
+
+    public function walletTransactions(): HasMany
+    {
+        return $this->hasMany(WalletTransaction::class)->latest();
+    }
+
+    public function getWalletBalanceMoneyAttribute()
+    {
+        return \Modules\Support\Money::inDefaultCurrency($this->wallet_balance ?? 0);
+    }
+
+    public function creditWallet($amount, $description = 'Wallet funding', $reference = null)
+    {
+        $amount = (float) $amount;
+        $this->increment('wallet_balance', $amount);
+        $this->refresh();
+
+        return $this->walletTransactions()->create([
+            'type' => 'credit',
+            'amount' => $amount,
+            'balance_after' => $this->wallet_balance,
+            'description' => $description,
+            'reference' => $reference,
+        ]);
+    }
+
+    public function debitWallet($amount, $description = 'Wallet debit', $reference = null)
+    {
+        $amount = (float) $amount;
+        if (($this->wallet_balance ?? 0) < $amount) {
+            throw new \Exception('Insufficient wallet balance.');
+        }
+
+        $this->decrement('wallet_balance', $amount);
+        $this->refresh();
+
+        return $this->walletTransactions()->create([
+            'type' => 'debit',
+            'amount' => $amount,
+            'balance_after' => $this->wallet_balance,
+            'description' => $description,
+            'reference' => $reference,
+        ]);
+    }
 
 
     public static function registered($email)

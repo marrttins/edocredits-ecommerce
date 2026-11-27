@@ -3,6 +3,8 @@
 @section('title', trans('storefront::account.pages.dashboard'))
 
 @section('panel')
+    @include('storefront::public.account.partials.wallet_and_credit_check')
+
     @if ($recentOrders->isNotEmpty())
         <div class="panel">
             <div class="panel-header">

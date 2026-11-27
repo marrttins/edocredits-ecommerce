@@ -19,6 +19,8 @@
             <th>{{ trans('user::users.table.first_name') }}</th>
             <th>{{ trans('user::users.table.last_name') }}</th>
             <th>{{ trans('user::users.table.email') }}</th>
+            <th>Wallet Balance</th>
+            <th>Credit Score</th>
             <th>{{ trans('user::users.table.last_login') }}</th>
             <th data-sort>{{ trans('admin::admin.table.created') }}</th>
         </tr>
@@ -34,6 +36,8 @@
                 { data: 'first_name', name: 'first_name' },
                 { data: 'last_name', name: 'last_name' },
                 { data: 'email', name: 'email' },
+                { data: 'wallet_balance', name: 'wallet_balance', searchable: false },
+                { data: 'credit_score', name: 'credit_score', searchable: false },
                 { data: 'last_login', name: 'last_login', searchable: false },
                 { data: 'created', name: 'created_at' },
             ]

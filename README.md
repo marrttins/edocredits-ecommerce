@@ -13,9 +13,24 @@
   - Interactive popup checkout widget via Credit Direct `Connect` SDK.
   - Dynamic session ID and payload generation per transaction.
   - Webhook listener for `Checkout_Customer_Payment_Completed` & `Checkout_Merchant_Payment_Completed` events.
+  - Admin-configurable WhatsApp notification number for credit vetting.
+- **Credit Check Score & Verification**:
+  - Interactive Credit Check popup on the customer dashboard and profile powered by Credit Direct Connect API.
+  - Verified checkmark badge and credit score display on user profile.
+  - Automated WhatsApp notification with customer profile and verification reference dispatched to admin for manual vetting and funding.
+- **User Wallet System**:
+  - Wallet balance display and transaction ledger for each customer.
+  - Administrator can view, credit, and debit any customer's wallet balance directly from the admin panel (`/admin/users/{id}/edit`).
+  - Audit trail of wallet balance adjustments.
+- **Wallet Payment Gateway**:
+  - Seamless checkout option using customer wallet balance.
+  - Real-time balance verification and instant order completion.
+- **Enforced Authentication for Checkout**:
+  - Registration or login required before accessing the checkout process.
 - **Admin Gateway Settings**:
   - Configurable Test Mode / Live Mode.
   - Public & Private API Keys management.
+  - WhatsApp notification number configuration.
   - One-click Webhook URL copy directly from the dashboard.
 - **Enhanced Checkout**:
   - Compulsory customer email & phone validation for both guest and authenticated users.
@@ -90,3 +105,4 @@
 ## 📄 License
 
 This project is licensed under the MIT License.
+

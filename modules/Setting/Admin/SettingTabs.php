@@ -53,6 +53,7 @@ class SettingTabs extends Tabs
             ->add($this->razorpay())
             ->add($this->instamojo())
             ->add($this->creditdirect())
+            ->add($this->wallet())
             ->add($this->paystack())
             ->add($this->mercadopago())
             ->add($this->flutterwave())
@@ -419,9 +420,21 @@ class SettingTabs extends Tabs
         return tap(new Tab('creditdirect', trans('setting::settings.tabs.creditdirect')), function (Tab $tab) {
             $tab->weight(67);
 
-            $tab->fields(['creditdirect_enabled', 'translatable.creditdirect_label', 'translatable.creditdirect_description', 'creditdirect_test_mode', 'creditdirect_public_key', 'creditdirect_private_key']);
+            $tab->fields(['creditdirect_enabled', 'translatable.creditdirect_label', 'translatable.creditdirect_description', 'creditdirect_test_mode', 'creditdirect_public_key', 'creditdirect_private_key', 'creditdirect_whatsapp_number']);
 
             $tab->view('setting::admin.settings.tabs.creditdirect');
+        });
+    }
+
+
+    private function wallet()
+    {
+        return tap(new Tab('wallet', trans('setting::settings.tabs.wallet')), function (Tab $tab) {
+            $tab->weight(67.5);
+
+            $tab->fields(['wallet_enabled', 'translatable.wallet_label', 'translatable.wallet_description']);
+
+            $tab->view('setting::admin.settings.tabs.wallet');
         });
     }
 

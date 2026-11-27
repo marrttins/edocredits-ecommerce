@@ -32,6 +32,9 @@ class UserTabs extends Tabs
                 'phone',
                 'activated',
                 'roles',
+                'wallet_balance',
+                'credit_score',
+                'is_verified',
             ]);
 
             $tab->view('user::admin.users.tabs.account', [

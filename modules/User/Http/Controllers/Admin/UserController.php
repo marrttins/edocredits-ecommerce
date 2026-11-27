@@ -81,7 +81,25 @@ class UserController
             $request->merge(['password' => bcrypt($request->password)]);
         }
 
+        $oldBalance = $user->wallet_balance;
+
+        $request->merge([
+            'is_verified' => $request->has('is_verified') ? 1 : 0,
+        ]);
+
         $user->update($request->all());
+
+        if ($request->has('wallet_balance') && (float) $request->wallet_balance != (float) $oldBalance) {
+            $diff = (float) $request->wallet_balance - (float) $oldBalance;
+            $type = $diff > 0 ? 'credit' : 'debit';
+            $user->walletTransactions()->create([
+                'type' => $type,
+                'amount' => abs($diff),
+                'balance_after' => $user->wallet_balance,
+                'reference' => 'ADMIN-ADJUST-' . time(),
+                'description' => 'Wallet balance adjustment by Administrator',
+            ]);
+        }
 
         $user->roles()->sync($request->roles);
 

@@ -9,6 +9,14 @@
              id="creditdirect-fields">
             {{ Form::text('creditdirect_public_key', trans('setting::attributes.creditdirect_public_key'), $errors, $settings, ['required' => true]) }}
             {{ Form::text('creditdirect_private_key', trans('setting::attributes.creditdirect_private_key'), $errors, $settings, ['required' => true]) }}
+            {{ Form::text('creditdirect_whatsapp_number', trans('setting::attributes.creditdirect_whatsapp_number'), $errors, $settings) }}
+            <div class="form-group" style="margin-top: -10px; margin-bottom: 20px;">
+                <div class="col-md-9 col-md-offset-3">
+                    <span class="help-block text-muted">
+                        Phone/WhatsApp number with country code (e.g. 2348012345678) where customer credit check details will be sent for manual funding and vetting.
+                    </span>
+                </div>
+            </div>
 
             <div class="form-group">
                 <label class="col-md-3 control-label text-left">{{ trans('setting::attributes.creditdirect_webhook_url') }}</label>

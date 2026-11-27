@@ -148,6 +148,11 @@ return [
     'creditdirect_public_key' => 'Public Key',
     'creditdirect_private_key' => 'Private Key',
     'creditdirect_webhook_url' => 'Webhook URL',
+    'creditdirect_whatsapp_number' => 'WhatsApp Notification Number',
+
+    'wallet_enabled' => 'Status',
+    'translatable.wallet_label' => 'Label',
+    'translatable.wallet_description' => 'Description',
 
     'mercadopago_enabled' => 'Status',
     'translatable.mercadopago_label' => 'Label',

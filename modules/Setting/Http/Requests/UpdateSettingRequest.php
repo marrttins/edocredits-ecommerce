@@ -139,6 +139,11 @@ class UpdateSettingRequest extends Request
             'creditdirect_test_mode' => 'required|boolean',
             'creditdirect_public_key' => 'required_if:creditdirect_enabled,1',
             'creditdirect_private_key' => 'required_if:creditdirect_enabled,1',
+            'creditdirect_whatsapp_number' => 'nullable|string',
+
+            'wallet_enabled' => 'required|boolean',
+            'translatable.wallet_label' => 'required_if:wallet_enabled,1',
+            'translatable.wallet_description' => 'required_if:wallet_enabled,1',
 
             'paystack_enabled' => 'required|boolean',
             'translatable.paystack_label' => 'required_if:paystack_enabled,1',

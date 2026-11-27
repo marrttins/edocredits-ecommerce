@@ -7,6 +7,8 @@
 @endsection
 
 @section('panel')
+    @include('storefront::public.account.partials.wallet_and_credit_check')
+
     <div class="panel">
         <div class="panel-header">
             <h4>{{ trans('storefront::account.pages.my_profile') }}</h4>

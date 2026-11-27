@@ -29,6 +29,9 @@ class SaveUserRequest extends Request
             'phone' => ['required'],
             'password' => 'nullable|confirmed|min:6',
             'roles' => ['required', Rule::exists('roles', 'id')],
+            'wallet_balance' => 'nullable|numeric|min:0',
+            'credit_score' => 'nullable|integer|min:0',
+            'is_verified' => 'nullable|boolean',
         ];
     }
 

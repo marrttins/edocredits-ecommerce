@@ -17,6 +17,7 @@ use Illuminate\Support\ServiceProvider;
 use Modules\Payment\Gateways\Flutterwave;
 use Modules\Payment\Gateways\MercadoPago;
 use Modules\Payment\Gateways\CreditDirect;
+use Modules\Payment\Gateways\Wallet;
 use Modules\Payment\Gateways\BankTransfer;
 use Modules\Payment\Gateways\CheckPayment;
 
@@ -39,6 +40,7 @@ class PaymentServiceProvider extends ServiceProvider
         $this->registerRazorpay();
         $this->registerInstamojo();
         $this->registerCreditDirect();
+        $this->registerWallet();
         $this->registerPaystack();
         $this->registerMercadoPago();
         $this->registerFlutterwave();
@@ -114,6 +116,14 @@ class PaymentServiceProvider extends ServiceProvider
     {
         if ($this->enabled('creditdirect')) {
             Gateway::register('creditdirect', new CreditDirect());
+        }
+    }
+
+
+    private function registerWallet()
+    {
+        if ($this->enabled('wallet')) {
+            Gateway::register('wallet', new Wallet());
         }
     }
 

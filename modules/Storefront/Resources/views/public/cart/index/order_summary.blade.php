@@ -22,12 +22,21 @@
             </div>
 
             <div class="order-summary-bottom">
-                <a
-                    href="{{ route('checkout.create') }}"
-                    class="btn btn-primary btn-proceed-to-checkout"
-                >
-                    {{ trans('storefront::cart.proceed_to_checkout') }}
-                </a>
+                @guest
+                    <a
+                        href="{{ route('login') }}"
+                        class="btn btn-primary btn-proceed-to-checkout"
+                    >
+                        {{ trans('storefront::cart.proceed_to_checkout') }}
+                    </a>
+                @else
+                    <a
+                        href="{{ route('checkout.create') }}"
+                        class="btn btn-primary btn-proceed-to-checkout"
+                    >
+                        {{ trans('storefront::cart.proceed_to_checkout') }}
+                    </a>
+                @endguest
             </div>
         </div>
     </aside>

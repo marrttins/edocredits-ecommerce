@@ -24,6 +24,17 @@ class UserTable extends AdminTable
     public function make()
     {
         return $this->newTable()
+            ->addColumn('wallet_balance', function ($user) {
+                return $user->wallet_balance_money->format();
+            })
+            ->addColumn('credit_score', function ($user) {
+                $score = $user->credit_score ? (string) $user->credit_score : '-';
+                if ($user->is_verified) {
+                    return $score . ' <span class="label label-success" style="margin-left: 5px;"><i class="fa fa-check-circle"></i> Verified</span>';
+                }
+                return $score;
+            })
+            ->rawColumns(['credit_score', 'last_login'])
             ->editColumn('last_login', function ($user) {
                 $last_login = $user->last_login;
 
