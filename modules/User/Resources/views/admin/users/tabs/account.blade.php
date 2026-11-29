@@ -13,7 +13,7 @@
 
         @if (request()->routeIs('admin.users.edit'))
             {{ Form::checkbox('activated', trans('user::attributes.users.activated'), trans('user::users.form.activated'), $errors, $user, ['disabled' => $user->id === $currentUser->id, 'checked' => old('activated', $user->isActivated())]) }}
-            {{ Form::number('wallet_balance', 'Wallet Balance (' . currency() . ')', $errors, $user, ['step' => '0.01', 'min' => 0]) }}
+            {{ Form::number('wallet_balance', 'Wallet Balance (' . currency() . ')', $errors, $user, ['step' => 'any', 'min' => 0]) }}
             {{ Form::number('credit_score', 'Credit Score', $errors, $user, ['min' => 0, 'max' => 1000]) }}
             {{ Form::checkbox('is_verified', 'Credit Verified', 'Mark as Credit Verified', $errors, $user, ['checked' => old('is_verified', $user->is_verified)]) }}
         @endif
