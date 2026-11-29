@@ -82,15 +82,24 @@ class UserController
         }
 
         $oldBalance = $user->wallet_balance;
+        $isVerified = $request->boolean('is_verified');
 
-        $request->merge([
-            'is_verified' => $request->has('is_verified') ? 1 : 0,
-        ]);
+        $data = $request->all();
+        $data['phone'] = $request->input('phone') ?? '';
+        $data['wallet_balance'] = $request->filled('wallet_balance') ? (float) $request->input('wallet_balance') : 0;
+        $data['credit_score'] = $request->filled('credit_score') ? (int) $request->input('credit_score') : null;
+        $data['is_verified'] = $isVerified;
 
-        $user->update($request->all());
+        if ($isVerified && is_null($user->credit_verified_at)) {
+            $data['credit_verified_at'] = now();
+        } elseif (!$isVerified) {
+            $data['credit_verified_at'] = null;
+        }
 
-        if ($request->has('wallet_balance') && (float) $request->wallet_balance != (float) $oldBalance) {
-            $diff = (float) $request->wallet_balance - (float) $oldBalance;
+        $user->update($data);
+
+        if ((float) $data['wallet_balance'] != (float) $oldBalance) {
+            $diff = (float) $data['wallet_balance'] - (float) $oldBalance;
             $type = $diff > 0 ? 'credit' : 'debit';
             $user->walletTransactions()->create([
                 'type' => $type,

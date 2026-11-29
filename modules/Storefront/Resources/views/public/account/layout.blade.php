@@ -34,7 +34,7 @@
                                     Wallet Balance
                                 </div>
                                 <div style="font-size: 18px; font-weight: 800; color: #1e3a8a;">
-                                    {{ auth()->user()->wallet_balance_money }}
+                                    {{ auth()->user()->wallet_balance_money->format() }}
                                 </div>
                             </div>
 

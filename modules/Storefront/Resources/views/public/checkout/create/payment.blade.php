@@ -21,7 +21,7 @@
                         <div class="wallet-checkout-info" style="margin-top: 8px; margin-bottom: 6px; padding: 10px 14px; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 6px;" x-show="form.payment_method === 'wallet'">
                             <div style="display: flex; justify-content: space-between; align-items: center;">
                                 <span><i class="las la-wallet" style="color: #16a34a; font-size: 18px;"></i> Available Wallet Balance:</span>
-                                <strong style="color: #16a34a; font-size: 15px;">{{ auth()->user()->wallet_balance_money ?? '₦0.00' }}</strong>
+                                <strong style="color: #16a34a; font-size: 15px;">{{ auth()->check() ? auth()->user()->wallet_balance_money->format() : '₦0.00' }}</strong>
                             </div>
                             @if (auth()->check() && auth()->user()->wallet_balance < \Modules\Cart\Facades\Cart::total()->amount())
                                 <div style="margin-top: 6px; font-size: 12px; color: #dc2626;">

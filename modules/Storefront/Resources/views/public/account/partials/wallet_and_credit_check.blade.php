@@ -13,7 +13,7 @@
                         </span>
                     </div>
                     <div style="font-size: 28px; font-weight: 800; margin-bottom: 6px; letter-spacing: -0.5px;" id="dashboard-wallet-balance">
-                        {{ $account->wallet_balance_money }}
+                        {{ $account->wallet_balance_money->format() }}
                     </div>
                     <div style="font-size: 12px; color: #dbeafe; line-height: 1.4;">
                         Available balance for instant checkout purchases. Admin funds your wallet after credit verification.
@@ -22,7 +22,7 @@
 
                 @php
                     $adminWhatsApp = preg_replace('/[^0-9]/', '', setting('creditdirect_whatsapp_number') ?: '');
-                    $waFundingMsg = rawurlencode("Hello Admin, I would like to request wallet funding for my account on " . (setting('store_name') ?: 'EdoCredits') . " (User ID: #{$account->id}, Name: {$account->full_name}, Email: {$account->email}, Current Balance: {$account->wallet_balance_money}).");
+                    $waFundingMsg = rawurlencode("Hello Admin, I would like to request wallet funding for my account on " . (setting('store_name') ?: 'EdoCredits') . " (User ID: #{$account->id}, Name: {$account->full_name}, Email: {$account->email}, Current Balance: " . $account->wallet_balance_money->format() . ").");
                 @endphp
                 @if ($adminWhatsApp)
                     <div style="margin-top: 15px; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, 0.15);">

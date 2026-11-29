@@ -120,7 +120,7 @@ class CreditCheckController
             . "• Credit Score: {$score} / 850\n"
             . "• Transaction Reference: {$checkoutTransactionId}\n"
             . "• Verified At: " . now()->toDayDateTimeString() . "\n\n"
-            . "💰 *Current Wallet Balance:* " . $user->wallet_balance_money . "\n\n"
+            . "💰 *Current Wallet Balance:* " . $user->wallet_balance_money->format() . "\n\n"
             . "⚡ *Action Required:* Please proceed with manual vetting and wallet funding for this customer.";
 
         $whatsappUrl = !empty($cleanPhone)
@@ -132,7 +132,7 @@ class CreditCheckController
             'message' => 'Credit check passed successfully! Your account is now verified.',
             'credit_score' => $score,
             'is_verified' => true,
-            'formatted_balance' => (string) $user->wallet_balance_money,
+            'formatted_balance' => $user->wallet_balance_money->format(),
             'whatsapp_url' => $whatsappUrl,
         ]);
     }

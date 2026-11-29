@@ -26,7 +26,7 @@ class SaveUserRequest extends Request
             'first_name' => 'required',
             'last_name' => 'required',
             'email' => ['required', 'email', $this->emailUniqueRule()],
-            'phone' => ['required'],
+            'phone' => ['nullable', 'string'],
             'password' => 'nullable|confirmed|min:6',
             'roles' => ['required', Rule::exists('roles', 'id')],
             'wallet_balance' => 'nullable|numeric|min:0',

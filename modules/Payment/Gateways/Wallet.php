@@ -31,8 +31,8 @@ class Wallet implements GatewayInterface
 
         $orderTotal = $order->total->amount();
         if ($user->wallet_balance < $orderTotal) {
-            $formattedBalance = $user->wallet_balance_money;
-            $formattedTotal = $order->total;
+            $formattedBalance = $user->wallet_balance_money->format();
+            $formattedTotal = $order->total->format();
             throw new Exception("Insufficient wallet balance ({$formattedBalance}). Order total is {$formattedTotal}. Please fund your wallet or choose another payment method.");
         }
 
