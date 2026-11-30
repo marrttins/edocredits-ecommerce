@@ -420,7 +420,7 @@ class SettingTabs extends Tabs
         return tap(new Tab('creditdirect', trans('setting::settings.tabs.creditdirect')), function (Tab $tab) {
             $tab->weight(67);
 
-            $tab->fields(['creditdirect_enabled', 'translatable.creditdirect_label', 'translatable.creditdirect_description', 'creditdirect_test_mode', 'creditdirect_public_key', 'creditdirect_private_key', 'creditdirect_whatsapp_number']);
+            $tab->fields(['creditdirect_enabled', 'translatable.creditdirect_label', 'translatable.creditdirect_description', 'creditdirect_test_mode', 'creditdirect_public_key', 'creditdirect_private_key']);
 
             $tab->view('setting::admin.settings.tabs.creditdirect');
         });
@@ -432,7 +432,7 @@ class SettingTabs extends Tabs
         return tap(new Tab('wallet', trans('setting::settings.tabs.wallet')), function (Tab $tab) {
             $tab->weight(67.5);
 
-            $tab->fields(['wallet_enabled', 'translatable.wallet_label', 'translatable.wallet_description']);
+            $tab->fields(['wallet_enabled', 'translatable.wallet_label', 'translatable.wallet_description', 'creditdirect_whatsapp_number']);
 
             $tab->view('setting::admin.settings.tabs.wallet');
         });

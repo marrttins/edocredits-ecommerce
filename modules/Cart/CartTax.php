@@ -83,6 +83,9 @@ class CartTax implements JsonSerializable
 
     private function hasMatchingTaxClass($cartItem): bool
     {
-        return $cartItem->product->tax_class_id === $this->taxRate->tax_class_id;
+        $productTaxClassId = $cartItem->product->tax_class_id
+            ?: optional(\Modules\Tax\Entities\TaxClass::first())->id;
+
+        return (int) $productTaxClassId === (int) $this->taxRate->tax_class_id;
     }
 }

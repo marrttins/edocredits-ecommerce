@@ -483,7 +483,8 @@ class Cart extends DarryldecodeCart implements JsonSerializable
             ->map(function (CartItem $cartItem) use ($billing_address, $shipping_address) {
                 return $cartItem->findTax($billing_address, $shipping_address);
             })
-            ->filter();
+            ->filter()
+            ->unique('id');
     }
 
 

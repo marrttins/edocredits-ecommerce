@@ -124,6 +124,18 @@ Alpine.data(
                 }
             });
 
+            this.$watch("form.billing.country", (newCountry) => {
+                if (newCountry) {
+                    this.addTaxes();
+                }
+            });
+
+            this.$watch("form.shipping.country", (newCountry) => {
+                if (newCountry) {
+                    this.addTaxes();
+                }
+            });
+
             this.$watch("form.billing.state", (newState) => {
                 if (newState) {
                     this.addTaxes();
@@ -179,6 +191,8 @@ Alpine.data(
                 } else {
                     this.updateShippingMethod(this.firstShippingMethod);
                 }
+
+                this.addTaxes();
 
                 if (
                     FleetCart.stripeEnabled &&

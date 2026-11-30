@@ -136,8 +136,15 @@ class CartItem implements JsonSerializable
      */
     public function findTax($billing_address, $shipping_address)
     {
-        return $this->product->taxClass
-            ->findTaxRate($billing_address, $shipping_address);
+        $taxClass = $this->product->tax_class_id
+            ? $this->product->taxClass
+            : \Modules\Tax\Entities\TaxClass::first();
+
+        if (!$taxClass) {
+            return null;
+        }
+
+        return $taxClass->findTaxRate($billing_address, $shipping_address);
     }
 
 
