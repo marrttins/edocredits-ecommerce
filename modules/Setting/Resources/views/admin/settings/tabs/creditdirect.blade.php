@@ -1,14 +1,20 @@
 <div class="row">
     <div class="col-md-8">
         {{ Form::checkbox('creditdirect_enabled', trans('setting::attributes.creditdirect_enabled'), trans('setting::settings.form.enable_creditdirect'), $errors, $settings) }}
+        <div class="form-group" style="margin-top: -10px; margin-bottom: 15px;">
+            <div class="col-md-9 col-md-offset-3">
+                <span class="help-block text-muted">
+                    Disabling this hides Credit Direct at checkout, while keeping your API credentials active for Credit Direct Assessment on customer accounts.
+                </span>
+            </div>
+        </div>
         {{ Form::text('translatable[creditdirect_label]', trans('setting::attributes.translatable.creditdirect_label'), $errors, $settings, ['required' => true]) }}
         {{ Form::textarea('translatable[creditdirect_description]', trans('setting::attributes.translatable.creditdirect_description'), $errors, $settings, ['rows' => 3, 'required' => true]) }}
         {{ Form::checkbox('creditdirect_test_mode', trans('setting::attributes.creditdirect_test_mode'), trans('setting::settings.form.use_sandbox_for_test_payments'), $errors, $settings) }}
 
-        <div class="{{ old('creditdirect_enabled', array_get($settings, 'creditdirect_enabled')) ? '' : 'hide' }}"
-             id="creditdirect-fields">
-            {{ Form::text('creditdirect_public_key', trans('setting::attributes.creditdirect_public_key'), $errors, $settings, ['required' => true]) }}
-            {{ Form::text('creditdirect_private_key', trans('setting::attributes.creditdirect_private_key'), $errors, $settings, ['required' => true]) }}
+        <div id="creditdirect-api-fields">
+            {{ Form::text('creditdirect_public_key', trans('setting::attributes.creditdirect_public_key'), $errors, $settings) }}
+            {{ Form::text('creditdirect_private_key', trans('setting::attributes.creditdirect_private_key'), $errors, $settings) }}
 
             <div class="form-group">
                 <label class="col-md-3 control-label text-left">{{ trans('setting::attributes.creditdirect_webhook_url') }}</label>

@@ -64,10 +64,6 @@ $("#paystack_enabled").on("change", () => {
     $("#paystack-fields").toggleClass("hide");
 });
 
-$("#creditdirect_enabled").on("change", () => {
-    $("#creditdirect-fields").toggleClass("hide");
-});
-
 $("#mercadopago_enabled").on("change", () => {
     $("#mercadopago-fields").toggleClass("hide");
 });
