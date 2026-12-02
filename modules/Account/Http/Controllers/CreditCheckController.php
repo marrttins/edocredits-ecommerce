@@ -32,7 +32,7 @@ class CreditCheckController
         }
 
         $sessionId = CreditDirect::generateSessionId(15);
-        $amount = 100; // Verification checking amount
+        $amount = 1000; // Fixed 1,000 NGN validation amount for Credit Direct API
         $customerEmail = $user->email;
         $customerPhone = $user->phone ?: '2348000000000';
         

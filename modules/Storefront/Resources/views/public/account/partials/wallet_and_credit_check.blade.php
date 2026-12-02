@@ -76,6 +76,25 @@
                             <div style="font-size: 12px; color: #64748b; line-height: 1.4; margin-bottom: 12px;">
                                 Complete a quick Credit Direct check to verify your account, unlock credit limits, and qualify for wallet funding.
                             </div>
+                            <div class="form-group" style="margin-bottom: 0;">
+                                <label for="credit-check-amount" style="display: block; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px; color: #475569; margin-bottom: 5px;">
+                                    Validation Amount (NGN)
+                                </label>
+                                <div style="display: flex; align-items: center; border: 1px solid #cbd5e1; border-radius: 6px; overflow: hidden; background: #f1f5f9;">
+                                    <span style="padding: 7px 12px; font-size: 13px; font-weight: 700; color: #334155; background: #e2e8f0; border-right: 1px solid #cbd5e1;">₦</span>
+                                    <input
+                                        type="text"
+                                        id="credit-check-amount"
+                                        name="credit_check_amount"
+                                        value="1,000"
+                                        data-amount="1000"
+                                        readonly
+                                        tabindex="-1"
+                                        style="border: none; background: transparent; padding: 7px 12px; font-size: 14px; font-weight: 700; color: #0f172a; width: 100%; cursor: not-allowed; outline: none; pointer-events: none;"
+                                    >
+                                    <span style="padding: 0 10px; font-size: 11px; font-weight: 600; color: #64748b; white-space: nowrap;">Fixed</span>
+                                </div>
+                            </div>
                         @endif
                     </div>
                 </div>
