@@ -1,5 +1,8 @@
 <?php
 
+error_reporting(E_ALL & ~E_DEPRECATED & ~E_USER_DEPRECATED);
+@set_time_limit(120);
+
 define('LARAVEL_START', microtime(true));
 
 /*
