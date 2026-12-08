@@ -3,7 +3,9 @@
 namespace Modules\Payment\Gateways;
 
 use Exception;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use Modules\Order\Entities\Order;
@@ -13,6 +15,14 @@ use Modules\Payment\Responses\CredablyResponse;
 class Credably implements GatewayInterface
 {
     public const BASE_URL = 'https://api.credably.ng/v1';
+
+    /**
+     * Cloudflare edge fallback IPs for api.credably.ng in case local ISP DNS resolves to an unreachable edge.
+     */
+    private const FALLBACK_EDGE_IPS = [
+        '104.21.91.206',
+        '188.114.97.6',
+    ];
 
     public $label;
     public $description;
@@ -50,7 +60,35 @@ class Credably implements GatewayInterface
 
 
     /**
+     * Normalize a phone number to E.164 format (Nigeria-first default +234).
+     */
+    public static function formatPhoneE164(?string $phone): string
+    {
+        $raw = preg_replace('/[^\d+]/', '', (string) $phone);
+
+        if (empty($raw)) {
+            return '+2348000000000';
+        }
+
+        if (str_starts_with($raw, '+')) {
+            return $raw;
+        }
+
+        if (str_starts_with($raw, '234')) {
+            return '+' . $raw;
+        }
+
+        if (str_starts_with($raw, '0') && strlen($raw) === 11) {
+            return '+234' . substr($raw, 1);
+        }
+
+        return '+234' . ltrim($raw, '0');
+    }
+
+
+    /**
      * Perform an authenticated server-side request to the Credably Merchant API.
+     * Automatically falls back to healthy Cloudflare edge IPs if local DNS times out.
      *
      * @param string $method
      * @param string $path
@@ -80,22 +118,15 @@ class Credably implements GatewayInterface
             $headers['Idempotency-Key'] = $idempotencyKey ?: (string) Str::uuid();
         }
 
-        $client = Http::withHeaders($headers)->timeout(30);
-
-        $response = match (strtoupper($method)) {
-            'GET' => $client->get($url, $payload),
-            'POST' => $client->post($url, $payload),
-            'PUT' => $client->put($url, $payload),
-            'PATCH' => $client->patch($url, $payload),
-            'DELETE' => $client->delete($url, $payload),
-            default => throw new Exception("Unsupported HTTP method: {$method}"),
-        };
-
+        $response = self::sendWithFallback($method, $url, $headers, $payload);
         $body = $response->json() ?: [];
 
         if ($response->failed()) {
             $code = $body['code'] ?? 'API_ERROR';
             $message = $body['message'] ?? ('Credably API request failed with HTTP ' . $response->status());
+            if (is_array($message)) {
+                $message = implode('; ', $message);
+            }
             $requestId = $body['requestId'] ?? $response->header('X-Request-Id');
 
             if ($code === 'NOT_AVAILABLE_IN_SANDBOX') {
@@ -126,40 +157,110 @@ class Credably implements GatewayInterface
 
 
     /**
-     * Look up an existing Credably customer or create a new one.
+     * Send HTTP request with automatic Cloudflare edge IP fallback on cURL connect timeout.
+     */
+    private static function sendWithFallback(string $method, string $url, array $headers, array $payload)
+    {
+        $attempts = array_merge([null], self::FALLBACK_EDGE_IPS);
+        $lastException = null;
+
+        foreach ($attempts as $fallbackIp) {
+            $options = [];
+            if ($fallbackIp !== null) {
+                $options['curl'] = [
+                    CURLOPT_RESOLVE => ["api.credably.ng:443:{$fallbackIp}"],
+                ];
+            }
+
+            // On local XAMPP with skewed system clock or missing CA bundle, avoid false cert failures on fallback
+            if (app()->environment('local') || str_contains((string) config('app.url'), 'localhost')) {
+                $options['verify'] = false;
+            }
+
+            try {
+                $client = Http::withHeaders($headers)
+                    ->withOptions($options)
+                    ->connectTimeout(6)
+                    ->timeout(25);
+
+                return match (strtoupper($method)) {
+                    'GET' => $client->get($url, $payload),
+                    'POST' => $client->post($url, $payload),
+                    'PUT' => $client->put($url, $payload),
+                    'PATCH' => $client->patch($url, $payload),
+                    'DELETE' => $client->delete($url, $payload),
+                    default => throw new Exception("Unsupported HTTP method: {$method}"),
+                };
+            } catch (ConnectionException $e) {
+                $lastException = $e;
+                continue;
+            }
+        }
+
+        throw $lastException ?: new Exception('Unable to connect to Credably API.');
+    }
+
+
+    /**
+     * Fetch the first active, financing-enabled product in the merchant's Credably catalog.
+     */
+    public static function getDefaultActiveProduct(): ?array
+    {
+        $cacheKey = 'credably_default_product_' . md5((string) self::getApiKey());
+
+        return Cache::remember($cacheKey, now()->addMinutes(10), function () {
+            $res = self::apiRequest('GET', '/products', ['page' => 1, 'limit' => 20]);
+            $products = is_array($res['data']) ? $res['data'] : [];
+
+            foreach ($products as $product) {
+                if (($product['status'] ?? '') === 'ACTIVE' && ($product['financingEnabled'] ?? true)) {
+                    return $product;
+                }
+            }
+
+            return $products[0] ?? null;
+        });
+    }
+
+
+    /**
+     * Look up an existing Credably customer by E.164 phone, or create a new one.
+     * Matches V1CustomerLookupDto & CreateCustomerDto from Credably OAS 3.0.
      */
     public static function findOrCreateCustomer(array $customer): array
     {
-        $lookupPayload = array_filter([
-            'email' => $customer['email'] ?? null,
-            'phone' => $customer['phone'] ?? null,
-        ]);
+        $e164Phone = self::formatPhoneE164($customer['phone'] ?? null);
 
         try {
-            $lookup = self::apiRequest('POST', '/customers/lookup', $lookupPayload, 'lookup-' . md5(json_encode($lookupPayload) . '-' . floor(time() / 60)));
+            $lookup = self::apiRequest(
+                'POST',
+                '/customers/lookup',
+                ['phone' => $e164Phone],
+                'lookup-' . md5($e164Phone . '-' . floor(time() / 60))
+            );
             if (!empty($lookup['data']['id'])) {
                 return $lookup['data'];
             }
         } catch (Exception $e) {
-            // If sandbox restriction or auth error, rethrow immediately
             if (str_contains($e->getMessage(), 'NOT_AVAILABLE_IN_SANDBOX') || str_contains($e->getMessage(), 'INSUFFICIENT_SCOPE')) {
                 throw $e;
             }
-            // Otherwise fall through to create customer
+            // Not found or lookup miss -> proceed to POST /v1/customers
         }
 
-        $createPayload = array_filter([
-            'firstName' => $customer['first_name'] ?? 'Customer',
-            'lastName' => $customer['last_name'] ?? 'User',
-            'email' => $customer['email'] ?? null,
-            'phone' => $customer['phone'] ?? null,
-        ]);
+        $createPayload = [
+            'firstName' => trim((string) ($customer['first_name'] ?? '')) ?: 'Customer',
+            'lastName' => trim((string) ($customer['last_name'] ?? '')) ?: 'User',
+            'dateOfBirth' => !empty($customer['date_of_birth']) ? $customer['date_of_birth'] : '1995-01-01',
+            'email' => strtolower(trim((string) ($customer['email'] ?? ''))),
+            'phone' => $e164Phone,
+        ];
 
         $created = self::apiRequest(
             'POST',
             '/customers',
             $createPayload,
-            'create-cust-' . md5(($customer['email'] ?? '') . '-' . date('YmdH'))
+            'create-cust-' . md5($createPayload['email'] . '-' . $e164Phone . '-' . date('YmdH'))
         );
 
         return $created['data'];
@@ -167,7 +268,7 @@ class Credably implements GatewayInterface
 
 
     /**
-     * Initiate a Credably installment / credit check request.
+     * Initiate a Credably installment / credit check request (V1CreateInstallmentDto).
      */
     public static function createInstallment(array $payload, ?string $idempotencyKey = null): array
     {
@@ -178,7 +279,7 @@ class Credably implements GatewayInterface
 
 
     /**
-     * Confirm a Credably installment to obtain the hosted checkoutUrl.
+     * Confirm a Credably installment to obtain the hosted checkoutUrl (V1ConfirmInstallmentDto).
      */
     public static function confirmInstallment(string $installmentId, array $payload = [], ?string $idempotencyKey = null): array
     {
@@ -205,24 +306,22 @@ class Credably implements GatewayInterface
             return new CredablyResponse($order, $inviteUrl, $customerId);
         }
 
+        $credablyProduct = self::getDefaultActiveProduct();
+        if (!$credablyProduct || empty($credablyProduct['id'])) {
+            throw new Exception('No active Credably catalog product found. Please add an active product in your Credably Merchant Dashboard.');
+        }
+
         $totalAmount = (float) round($order->total->convertToCurrentCurrency()->amount(), 2);
-        $firstProduct = $order->products->first();
+        $minPercent = (float) ($credablyProduct['minDownPaymentPercent'] ?? 30);
+        $productPrice = (float) ($credablyProduct['price'] ?? $totalAmount);
+        $downPayment = (int) ceil($productPrice * ($minPercent / 100));
+        $tenureMonths = (int) min(6, max(1, (int) ($credablyProduct['maxInstallmentMonths'] ?? 6)));
 
         $installment = self::createInstallment([
+            'productId' => $credablyProduct['id'],
+            'downPayment' => $downPayment,
+            'tenureMonths' => $tenureMonths,
             'customerId' => $customerId,
-            'amount' => $totalAmount,
-            'totalAmount' => $totalAmount,
-            'downPayment' => 0,
-            'productName' => $firstProduct ? $firstProduct->name : ('Order #' . $order->id),
-            'reference' => 'ORDER-' . $order->id,
-            'metadata' => [
-                'order_id' => $order->id,
-                'customer_email' => $order->customer_email,
-            ],
-            'callbackUrl' => route('checkout.complete.store', [
-                'orderId' => $order->id,
-                'paymentMethod' => 'credably',
-            ]),
         ], 'order-' . $order->id . '-' . time());
 
         $state = $installment['state'] ?? null;
@@ -231,7 +330,7 @@ class Credably implements GatewayInterface
             $reason = $installment['decline']['reason'] ?? 'Your Credably installment application was declined.';
             $minDown = $installment['decline']['minimumDownPayment'] ?? null;
             if ($minDown) {
-                $reason .= " Minimum down payment required: {$minDown}.";
+                $reason .= " Minimum down payment required: NGN " . number_format($minDown) . ".";
             }
             throw new Exception($reason);
         }
@@ -239,10 +338,11 @@ class Credably implements GatewayInterface
         $installmentId = $installment['id'] ?? ('CRED-' . $order->id);
         $checkoutUrl = $installment['checkoutUrl'] ?? null;
 
-        if (!$checkoutUrl && !empty($installment['id']) && !empty($installment['options'])) {
+        if (!$checkoutUrl && !empty($installment['id'])) {
             $firstOption = $installment['options'][0] ?? [];
             $confirmed = self::confirmInstallment($installment['id'], [
-                'optionId' => $firstOption['id'] ?? null,
+                'tenureMonths' => (int) ($firstOption['tenureMonths'] ?? $tenureMonths),
+                'paymentInterval' => $firstOption['paymentInterval'] ?? 'WEEKLY',
             ], 'confirm-order-' . $order->id . '-' . time());
 
             $checkoutUrl = $confirmed['checkoutUrl'] ?? null;

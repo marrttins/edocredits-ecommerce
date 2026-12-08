@@ -158,17 +158,29 @@ class CreditCheckController
                 ]);
             }
 
+            if (!$readyToApply) {
+                return response()->json([
+                    'provider' => 'credably',
+                    'status' => 'invite_sent',
+                    'message' => 'A Credably verification invite has been sent to your email (' . $user->email . '). Please complete your Credably profile from that email, then click Check Credit Score again.',
+                ], 422);
+            }
+
+            $credablyProduct = Credably::getDefaultActiveProduct();
+            if (!$credablyProduct || empty($credablyProduct['id'])) {
+                return response()->json([
+                    'provider' => 'credably',
+                    'message' => 'No active Credably product found in your merchant catalog. Please ensure at least one product is ACTIVE in your Credably dashboard.',
+                ], 422);
+            }
+
+            $tenureMonths = (int) min(6, max(1, (int) ($credablyProduct['maxInstallmentMonths'] ?? 6)));
+
             $installment = Credably::createInstallment([
+                'productId' => $credablyProduct['id'],
+                'downPayment' => $amount,
+                'tenureMonths' => $tenureMonths,
                 'customerId' => $customerId,
-                'amount' => $amount,
-                'totalAmount' => $amount,
-                'downPayment' => 0,
-                'productName' => 'Credit Score Verification Check',
-                'reference' => 'CREDIT-CHECK-' . $user->id . '-' . time(),
-                'metadata' => [
-                    'type' => 'credit_check_verification',
-                    'user_id' => $user->id,
-                ],
             ], 'credit-check-' . $user->id . '-' . time());
 
             $state = $installment['state'] ?? null;
