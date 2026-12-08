@@ -53,6 +53,7 @@ class SettingTabs extends Tabs
             ->add($this->razorpay())
             ->add($this->instamojo())
             ->add($this->creditdirect())
+            ->add($this->credably())
             ->add($this->wallet())
             ->add($this->paystack())
             ->add($this->mercadopago())
@@ -423,6 +424,26 @@ class SettingTabs extends Tabs
             $tab->fields(['creditdirect_enabled', 'translatable.creditdirect_label', 'translatable.creditdirect_description', 'creditdirect_test_mode', 'creditdirect_public_key', 'creditdirect_private_key']);
 
             $tab->view('setting::admin.settings.tabs.creditdirect');
+        });
+    }
+
+
+    private function credably()
+    {
+        return tap(new Tab('credably', trans('setting::settings.tabs.credably')), function (Tab $tab) {
+            $tab->weight(67.2);
+
+            $tab->fields([
+                'credably_enabled',
+                'translatable.credably_label',
+                'translatable.credably_description',
+                'credably_test_mode',
+                'credably_test_api_key',
+                'credably_live_api_key',
+                'credably_webhook_secret',
+            ]);
+
+            $tab->view('setting::admin.settings.tabs.credably');
         });
     }
 

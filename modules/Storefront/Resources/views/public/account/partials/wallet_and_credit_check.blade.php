@@ -35,12 +35,16 @@
         </div>
 
         {{-- Credit Check & Score Card --}}
+        @php
+            $activeCreditProvider = \Modules\Account\Http\Controllers\CreditCheckController::activeProvider();
+            $creditProviderName = $activeCreditProvider === 'credably' ? 'Credably' : 'Credit Direct';
+        @endphp
         <div class="col-md-6" style="padding-left: 10px; padding-right: 10px; margin-bottom: 15px;">
             <div class="card-credit" style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 22px 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); height: 100%; display: flex; flex-direction: column; justify-content: space-between;">
                 <div>
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
                         <span style="font-size: 13px; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; color: #64748b;">
-                            <i class="las la-shield-alt" style="font-size: 16px;"></i> Credit Direct Assessment
+                            <i class="las la-shield-alt" style="font-size: 16px;"></i> {{ $creditProviderName }} Assessment
                         </span>
                         <div id="credit-status-badge">
                             @if ($account->is_verified)
@@ -67,14 +71,14 @@
                                 </span>
                             </div>
                             <div style="font-size: 12px; color: #64748b; line-height: 1.4;">
-                                Verified with Credit Direct. Your details have been submitted for manual funding & vetting.
+                                Verified with {{ $creditProviderName }}. Your details have been submitted for manual funding &amp; vetting.
                             </div>
                         @else
                             <div style="font-size: 15px; font-weight: 700; color: #1e293b; margin-bottom: 6px;">
                                 Validate Your Credit Score
                             </div>
                             <div style="font-size: 12px; color: #64748b; line-height: 1.4; margin-bottom: 12px;">
-                                Complete a quick Credit Direct check to verify your account, unlock credit limits, and qualify for wallet funding.
+                                Complete a quick {{ $creditProviderName }} check to verify your account, unlock credit limits, and qualify for wallet funding.
                             </div>
                             <div class="form-group" style="margin-bottom: 0;">
                                 <label for="credit-check-amount" style="display: block; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px; color: #475569; margin-bottom: 5px;">
@@ -151,16 +155,7 @@
             var btn = document.getElementById("btn-trigger-credit-check");
             if (btn) {
                 btn.disabled = true;
-                btn.innerHTML = '<i class="las la-spinner la-spin" style="font-size: 16px;"></i> Initiating Credit Direct...';
-            }
-
-            if (typeof Connect === 'undefined') {
-                alert("Credit Direct library is not loaded. Please ensure you have an active internet connection and that no ad-blocker is blocking checkout.creditdirect.ng.");
-                if (btn) {
-                    btn.disabled = false;
-                    btn.innerHTML = '<i class="las la-shield-alt"></i> Check Credit Score';
-                }
-                return;
+                btn.innerHTML = '<i class="las la-spinner la-spin" style="font-size: 16px;"></i> Initiating {{ $creditProviderName }}...';
             }
 
             var csrfToken = '{{ csrf_token() }}';
@@ -173,7 +168,7 @@
                     'X-CSRF-TOKEN': csrfToken,
                     'X-Requested-With': 'XMLHttpRequest'
                 },
-                body: JSON.stringify({ _token: csrfToken })
+                body: JSON.stringify({ _token: csrfToken, amount: 1000 })
             })
             .then(function(res) {
                 return res.json().then(function(data) {
@@ -186,6 +181,36 @@
                 }
 
                 var data = result.data;
+
+                // Handle Credably server-side credit check response
+                if (data.provider === 'credably') {
+                    if (data.status === 'invite_required' && data.inviteUrl) {
+                        alert(data.message || 'Please complete your Credably profile in the new tab, then return and click Check Credit Score again.');
+                        window.open(data.inviteUrl, '_blank');
+                        if (btn) {
+                            btn.disabled = false;
+                            btn.innerHTML = '<i class="las la-shield-alt"></i> Check Credit Score';
+                        }
+                        return;
+                    }
+
+                    if (data.status === 'verified') {
+                        alert(data.message || 'Credably credit check verified successfully!');
+                        if (data.whatsapp_url) {
+                            window.open(data.whatsapp_url, '_blank');
+                        }
+                        window.location.reload();
+                        return;
+                    }
+
+                    throw new Error(data.message || 'Unexpected response from Credably.');
+                }
+
+                // Handle Credit Direct popup widget flow
+                if (typeof Connect === 'undefined') {
+                    throw new Error("Credit Direct library is not loaded. Please ensure you have an active internet connection and that no ad-blocker is blocking checkout.creditdirect.ng.");
+                }
+
                 var transaction = {
                     totalAmount: data.totalAmount,
                     customerEmail: data.customerEmail,

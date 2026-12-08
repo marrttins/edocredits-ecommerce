@@ -150,6 +150,15 @@ return [
     'creditdirect_webhook_url' => 'Webhook URL',
     'creditdirect_whatsapp_number' => 'WhatsApp Notification Number',
 
+    'credably_enabled' => 'Status',
+    'translatable.credably_label' => 'Label',
+    'translatable.credably_description' => 'Description',
+    'credably_test_mode' => 'Test Mode',
+    'credably_test_api_key' => 'Test API Key',
+    'credably_live_api_key' => 'Live API Key',
+    'credably_webhook_secret' => 'Webhook Secret',
+    'credably_webhook_url' => 'Webhook URL',
+
     'wallet_enabled' => 'Status',
     'translatable.wallet_label' => 'Label',
     'translatable.wallet_description' => 'Description',

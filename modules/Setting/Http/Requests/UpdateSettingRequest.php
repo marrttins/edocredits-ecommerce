@@ -141,6 +141,14 @@ class UpdateSettingRequest extends Request
             'creditdirect_private_key' => 'required_if:creditdirect_enabled,1',
             'creditdirect_whatsapp_number' => 'nullable|string',
 
+            'credably_enabled' => 'required|boolean',
+            'translatable.credably_label' => 'required_if:credably_enabled,1',
+            'translatable.credably_description' => 'required_if:credably_enabled,1',
+            'credably_test_mode' => 'required|boolean',
+            'credably_test_api_key' => 'nullable|string',
+            'credably_live_api_key' => 'nullable|string',
+            'credably_webhook_secret' => 'nullable|string',
+
             'wallet_enabled' => 'required|boolean',
             'translatable.wallet_label' => 'required_if:wallet_enabled,1',
             'translatable.wallet_description' => 'required_if:wallet_enabled,1',

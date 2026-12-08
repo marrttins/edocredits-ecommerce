@@ -16,3 +16,7 @@ Route::post('creditdirect/webhook', '\Modules\Payment\Http\Controllers\CreditDir
     ->name('creditdirect.webhook')
     ->withoutMiddleware(\FleetCart\Http\Middleware\VerifyCsrfToken::class);
 
+Route::post('credably/webhook', '\Modules\Payment\Http\Controllers\CredablyWebhookController@handle')
+    ->name('credably.webhook')
+    ->withoutMiddleware(\FleetCart\Http\Middleware\VerifyCsrfToken::class);
+
